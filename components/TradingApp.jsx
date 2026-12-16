@@ -171,10 +171,11 @@ export default function TradingApp() {
         setHistory((prev) => {
           const next = { ...prev };
           Object.entries(snap.prices).forEach(([key, item]) => {
-            const list = item.history
-              ? item.history.slice(-7200)
-              : [...(prev[key] || []), item.price].slice(-7200);
-            next[key] = list;
+            if (item.history && item.history.length) {
+              next[key] = item.history.slice(-7200).map(([ts, price]) => price);
+            } else {
+              next[key] = [...(prev[key] || []), item.price].slice(-7200);
+            }
           });
           return next;
         });
